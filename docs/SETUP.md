@@ -1,117 +1,40 @@
-# Sweet Delights Bakery POS — Setup Guide
+# Setup guide
 
-## Prerequisites
+Do the steps in the [README](../README.md) first. This guide sets up the database and the first admin
 
-- Node.js 18+ installed
-- npm installed
-- Cloudflare tunnel (`brew install cloudflared`) — for sharing with clients
+## Set up the database
 
-## 1. Install Dependencies
+1. Make a new project in Supabase
+2. Open **SQL Editor**
+3. Run `supabase/schema.sql` to make the tables and access rules
+4. Run `supabase/seed.sql` to add a sample shop and products
 
-```bash
-npm install
-```
+Only run the file in `supabase/migrations/` if your database is older than 20 March 2026 and has no `shops` table
 
-## 2. Environment Variables
+## Make the first admin
 
-Create `.env.local` in the project root (if not already present):
-
-```
-NEXT_PUBLIC_SUPABASE_URL=https://cacoengsqadzjinxciex.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_lq8Uy-MLNw5WtzXkHL2-Tw_Rnof1Y4-
-```
-
-## 3. Database Setup (First Time Only)
-
-The database is already set up on Supabase. If you ever need to reset it:
-
-1. Go to Supabase Dashboard → SQL Editor
-2. Run `supabase/schema.sql` — creates tables, RPC functions, RLS policies
-3. Run `supabase/seed.sql` — inserts categories and sample products
-
-To create a new admin user:
+1. Open `supabase/create-admin.mjs` and change `SUPABASE_URL` to your own project URL
+2. Copy the `service_role` key from your Supabase project settings
+3. Run this with your own values
 
 ```bash
-node supabase/create-admin.mjs <service_role_key> "email@example.com" "Password123" "Name"
+node supabase/create-admin.mjs <service_role_key> <email> <password> "<name>" "The Cakeifyy"
 ```
 
-Find the service role key at: Supabase Dashboard → Settings → API → `service_role`
+The last value is the shop name. Keep it as `The Cakeifyy` to use the sample shop. A new name makes a new shop
 
-## 4. Start the Dev Server
+Use a strong password. Never write a real login in this repo
 
-```bash
-npm run dev
-```
+## Add more staff
 
-App runs at **http://localhost:3000**
+Sign in as an admin, open **Team** and add an employee. Pick Admin or Cashier as the role
 
-## 5. Share via Cloudflare Tunnel
+## Share your local app for a review
 
-To get a public URL for client review:
+Install `cloudflared` and run this while the app is running
 
 ```bash
 cloudflared tunnel --url http://localhost:3000
 ```
 
-Wait a few seconds — it will output a URL like:
-
-```
-https://random-words.trycloudflare.com
-```
-
-Share that URL with your client. The tunnel stays active as long as the command is running. Press `Ctrl+C` to stop.
-
-## 6. Stop Everything
-
-- Dev server: `Ctrl+C` in the terminal running `npm run dev`
-- Tunnel: `Ctrl+C` in the terminal running `cloudflared tunnel`
-
-Or kill both from any terminal:
-
-```bash
-pkill -f "next dev"
-pkill -f "cloudflared tunnel"
-```
-
-## Login Credentials
-
-| Email | Password | Role |
-|---|---|---|
-| admin@sweetdelights.com | Admin@123 | Admin |
-
-## Creating Additional Users
-
-Use the create-admin script with different role values. To create a cashier, edit the script or run SQL directly:
-
-```sql
--- First create the auth user in Supabase Dashboard → Authentication → Users → Add User
--- Then link them as an employee:
-INSERT INTO employees (id, name, email, role)
-VALUES ('<uuid-from-auth>', 'Cashier Name', 'cashier@email.com', 'cashier');
-```
-
-## Project Structure
-
-```
-src/
-  app/                  → Next.js pages and layouts
-    (auth)/             → Login page
-    (dashboard)/        → Protected pages (billing, inventory, customers, orders)
-  features/             → Feature modules with business logic
-    auth/               → Auth provider, login form, role guard
-    billing/            → POS module (product grid, cart, checkout)
-    inventory/          → Product management
-    customers/          → Customer management
-    orders/             → Order history, receipts
-  components/           → Shared UI components
-  hooks/                → Data hooks (useProducts, useOrders, etc.)
-  lib/
-    supabase/           → Supabase client config
-    sync/               → Offline sync (IndexedDB queue + engine)
-    utils.ts            → Helpers, formatters, shop config
-  types/                → TypeScript types
-supabase/
-  schema.sql            → Database schema
-  seed.sql              → Seed data
-  create-admin.mjs      → Admin user creation script
-```
+It prints a public link. Anyone with the link can open the login page until you press `Ctrl+C`
