@@ -5,13 +5,13 @@ const SUPABASE_URL = "https://orgmulmzypeeinvvvfwr.supabase.co";
 // You need the service_role key (not anon key) to create users via admin API
 // Find it at: Dashboard → Settings → API → service_role
 const SERVICE_ROLE_KEY = process.argv[2];
-const EMAIL = process.argv[3] || "admin@sweetdelights.com";
-const PASSWORD = process.argv[4] || "Admin@123";
+const EMAIL = process.argv[3];
+const PASSWORD = process.argv[4];
 const NAME = process.argv[5] || "Admin";
 const SHOP_NAME = process.argv[6] || "The Cakeifyy";
 
-if (!SERVICE_ROLE_KEY) {
-  console.error("Usage: node supabase/create-admin.mjs <service_role_key> [email] [password] [name] [shop_name]");
+if (!SERVICE_ROLE_KEY || !EMAIL || !PASSWORD) {
+  console.error("Usage: node supabase/create-admin.mjs <service_role_key> <email> <password> [name] [shop_name]");
   console.error("Example: node supabase/create-admin.mjs eyJhbG... admin@shop.com MyPass123 'Shop Admin' 'My Bakery'");
   process.exit(1);
 }
@@ -78,7 +78,6 @@ async function run() {
 
   console.log("\nAdmin created successfully!");
   console.log("  Email:", EMAIL);
-  console.log("  Password:", PASSWORD);
   console.log("  Name:", NAME);
   console.log("  Role: admin");
   console.log("  Shop:", SHOP_NAME, "(", shopId, ")");
